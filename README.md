@@ -1,6 +1,6 @@
-# adapter-falcon
+# adapter-foundry
 
-A [SvelteKit adapter](https://svelte.dev/docs/kit/adapters) for [CrowdStrike Foundry](https://www.crowdstrike.com/platform/next-gen-siem/foundry/) that prerenders your app as static files and rewrites asset paths so they resolve correctly inside Foundry's sandboxed iframe environment.
+A [SvelteKit adapter](https://svelte.dev/docs/kit/adapters) for [CrowdStrike Foundry](https://www.crowdstrike.com/en-us/platform/next-gen-siem/falcon-foundry/) that prerenders your app as static files and rewrites asset paths so they resolve correctly inside Foundry's sandboxed iframe environment.
 
 ## Why this exists
 
@@ -13,17 +13,19 @@ SvelteKit's static adapter emits absolute asset paths in generated HTML and JS, 
 Inside Foundry's iframe, your app is served from a UUID-prefixed URL:
 
 ```
-https://falcon.crowdstrike.com/foundry/apps/<uuid>/index.html
+https://falcon.us-2.crowdstrike.com/foundry/page/<uuid>?path=<path>
 ```
+
+In the example above, `<uuid>` is the unique identifier for your Foundry application and `<path>` is the internal route within your application.
 
 An absolute `/_app/...` path resolves against the root of the Foundry domain instead of your app bundle directory, so every asset 404s. This adapter post-processes the build output to rewrite every `/_app/` reference to `./_app/`, which resolves correctly relative to wherever `index.html` is served from.
 
 ## Installation
 
 ```bash
-npm install --save-dev adapter-falcon
+npm install --save-dev adapter-foundry
 # or
-pnpm add -D adapter-falcon
+pnpm add -D adapter-foundry
 ```
 
 *Note: If using TypeScript, ensure your `tsconfig.json` sets `"moduleResolution": "bundler"` to correctly resolve Svelte modules.*
@@ -32,7 +34,7 @@ pnpm add -D adapter-falcon
 
 ```js
 // svelte.config.js
-import adapter from 'adapter-falcon';
+import adapter from 'adapter-foundry';
 
 export default {
   kit: {
@@ -45,11 +47,14 @@ export default {
 };
 ```
 
-All options are optional. The only reason to pass options is if you need a non-default output directory, compression, or are using pathname routing instead of hash routing.
+> [!IMPORTANT]
+> **Hash routing is required** for Foundry to work correctly. While the project will build correctly, it will not work with Foundry.
+
+All options are optional. The only reason to pass options is if you need a non-default output directory or compression.
 
 ```js
 // svelte.config.js — explicit options shown for reference
-import adapter from 'adapter-falcon';
+import adapter from 'adapter-foundry';
 
 export default {
   kit: {

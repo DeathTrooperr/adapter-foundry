@@ -1,5 +1,5 @@
 /**
- * adapter-falcon
+ * adapter-foundry
  *
  * A SvelteKit adapter for CrowdStrike Foundry that prerenders your app as
  * static files and post-processes the output to rewrite absolute `/_app/`
@@ -22,7 +22,7 @@
  *
  * ```js
  * // svelte.config.js
- * import adapter from 'adapter-falcon';
+ * import adapter from 'adapter-foundry';
  *
  * export default {
  *   kit: {
@@ -92,9 +92,9 @@ export interface AdapterOptions {
 
 // ─── Adapter factory ──────────────────────────────────────────────────────────
 
-export default function adapterFalcon(options: AdapterOptions = {}): Adapter {
+export default function adapterFoundry(options: AdapterOptions = {}): Adapter {
   return {
-    name: 'adapter-falcon',
+    name: 'adapter-foundry',
 
     async adapt(builder: Builder): Promise<void> {
       const {
@@ -147,7 +147,7 @@ export default function adapterFalcon(options: AdapterOptions = {}): Adapter {
               : '';
 
           builder.log.error(
-            `adapter-falcon: all routes must be fully prerenderable, but found the following dynamic routes:\n` +
+            `adapter-foundry: all routes must be fully prerenderable, but found the following dynamic routes:\n` +
               dynamicRoutes
                 .map((r) => `  - ${join(routesDir, r.id)}`)
                 .join('\n') +
@@ -161,7 +161,7 @@ export default function adapterFalcon(options: AdapterOptions = {}): Adapter {
               "  - pass `strict: false` to suppress this error (only if you are sure those routes are not needed)",
           );
 
-          throw new Error('adapter-falcon: encountered dynamic routes');
+          throw new Error('adapter-foundry: encountered dynamic routes');
         }
       }
 
@@ -186,7 +186,7 @@ export default function adapterFalcon(options: AdapterOptions = {}): Adapter {
       // ── 4. Optional compression ───────────────────────────────────────────
 
       if (precompress) {
-        builder.log.minor('adapter-falcon: compressing assets...');
+        builder.log.minor('adapter-foundry: compressing assets...');
         if (pages === assets) {
           await builder.compress(assets);
         } else {
@@ -199,13 +199,13 @@ export default function adapterFalcon(options: AdapterOptions = {}): Adapter {
 
       // ── 5. Rewrite absolute /_app/ paths to relative ./_app/ ─────────────
       //
-      // This is the core purpose of adapter-falcon. SvelteKit's static adapter
+      // This is the core purpose of adapter-foundry. SvelteKit's static adapter
       // always emits absolute /_app/ paths. Foundry's iframe sandbox serves
       // the app from a UUID-prefixed path, so absolute paths 404. Relative
       // paths resolve correctly regardless of the URL prefix.
 
       builder.log.minor(
-        'adapter-falcon: rewriting asset paths for Foundry sandbox...',
+        'adapter-foundry: rewriting asset paths for Foundry sandbox...',
       );
 
       let patchCount = rewriteDirectory(pages, builder);
@@ -214,16 +214,16 @@ export default function adapterFalcon(options: AdapterOptions = {}): Adapter {
       }
 
       builder.log.minor(
-        `adapter-falcon: rewrote paths in ${patchCount} file(s)`,
+        `adapter-foundry: rewrote paths in ${patchCount} file(s)`,
       );
 
       // ── 6. Done ───────────────────────────────────────────────────────────
 
       if (pages === assets) {
-        builder.log(`adapter-falcon: wrote site to "${pages}"`);
+        builder.log(`adapter-foundry: wrote site to "${pages}"`);
       } else {
         builder.log(
-          `adapter-falcon: wrote pages to "${pages}" and assets to "${assets}"`,
+          `adapter-foundry: wrote pages to "${pages}" and assets to "${assets}"`,
         );
       }
     },
