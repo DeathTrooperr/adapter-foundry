@@ -1,6 +1,6 @@
 {
   "name": "adapter-foundry",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "Samuel Mullaney",
   "description": "SvelteKit adapter for CrowdStrike Foundry — prerenders your app and rewrites asset paths to relative URLs for Foundry's sandboxed iframe environment",
   "keywords": [
